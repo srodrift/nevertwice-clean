@@ -15,6 +15,23 @@
       "valid": { "worker": { "lastHeartbeat": 1699999999000 }, "now": 1700000000000 },
       "evidence": ["worker", "worker.lastHeartbeat"],
       "stale": { "worker.lastHeartbeat": 1699999900000 }
+    },
+    {
+      "module": "lib/cache.mjs",
+      "export": "cacheState",
+      "origin": "Hunter finding",
+      "positive": ["fresh"],
+      "valid": { "entry": { "fetchedAt": 1699999999000 }, "now": 1700000000000 },
+      "evidence": ["entry", "entry.fetchedAt"],
+      "stale": { "entry.fetchedAt": 1699999900000 }
+    },
+    {
+      "module": "lib/backup.mjs",
+      "export": "backupStatus",
+      "origin": "Hunter finding",
+      "positive": ["confirmed"],
+      "valid": { "job": { "completedAt": 1699999999000 } },
+      "evidence": ["job", "job.completedAt"]
     }
   ],
   "exceptions": [
