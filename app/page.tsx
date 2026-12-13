@@ -6,7 +6,7 @@ import { cacheState as seedCache } from "@/demo/seed/cache.mjs";
 import { backupStatus as seedBackup } from "@/demo/seed/backup.mjs";
 import { fleet } from "@/lib/fleet";
 import { evidence, POSITIVE } from "@/lib/evidence";
-import { Tree, Walkthrough, type Ornament, type Step } from "./scene";
+import { Tree, type Ornament, type Step } from "./scene";
 import { RECORDED as R } from "@/lib/recorded";
 import { TryIt } from "./tryit";
 import fs from "node:fs";
@@ -85,60 +85,23 @@ export default function Home() {
         <p className="lede">NeverTwice helps engineering teams learn from a software failure, find similar mistakes, and stop the same kind of bug from shipping again.</p>
         <ol className="rlp"><li><b>Report</b>Something went wrong in your app.</li><li><b>Learn</b>Factory fixes it, finds similar bugs, and writes a safety rule.</li><li><b>Protect</b>Every Vercel build checks the rule. Unsafe updates don’t ship.</li></ol>
         <p className="tagline">Fix today. Sleep tonight.</p>
-        <div className="cta"><a className="btn primary" href="#try">See it catch a bug</a><a className="btn" href="#experience">Experience NeverTwice</a></div>
+        <div className="cta"><a className="btn primary" href="#try">See it catch a bug</a><a className="btn" href="#workshop">Watch the factory</a></div>
         <p className="who"><b>Today:</b> one kind of failure (saying something succeeded without proof), for code that comes with a short description of what counts as proof. It doesn’t repair every bug automatically.</p>
       </div>
       <Tree ornaments={ornaments} />
     </header>
 
-    <div className="numbers">
-      <div><b className="cran">{lies("before")}</b><span>false “all clear” signals in the original code</span></div>
-      <div><b className="gold">{scope.length}</b><span>modules protected by {rules.length} learned rule{rules.length === 1 ? "" : "s"}</span></div>
-      <div><b>{hunterFound}</b><span>similar bugs found</span></div>
-      <div><b className="pine">{ran ? (ch.neverTwice.detected ? "Caught" : "Missed") : "—"}</b><span>a failure no one had seen before</span></div>
+    <div className="numbers outcomes">
+      <div><b className="cran">1</b><span>incident reported on Vercel Board</span></div>
+      <div><b className="gold">{scope.length}</b><span>modules repaired by one Factory Droid</span></div>
+      <div><b>{rules.length}</b><span>reusable safety rule{rules.length === 1 ? "" : "s"}</span></div>
+      <div><b className="pine">1</b><span>unsafe preview rejected by Vercel</span></div>
     </div>
 
     <section id="try">
       <div className="sh"><span className="kicker">Live demo · try it yourself</span><h2>Would this app ship?</h2>
         <p>A restaurant app says an order is confirmed. Run the real NeverTwice check and see what happens. Developers can open the code underneath.</p></div>
       <TryIt engineSrc={engineSrc} engineHash={engineHash} frozenHash={frozen?.hashes?.["immunity/engine.mjs"] ?? ""} />
-    </section>
-
-    <section id="experience">
-      <div className="sh"><span className="kicker">Experience NeverTwice</span><h2>Walk through the run, step by step.</h2>
-        <p>Every step below is recorded evidence from today’s run, not live agent activity.</p></div>
-      <Walkthrough steps={steps} />
-    </section>
-
-    <section id="lists">
-      <div className="sh"><span className="kicker">The incident</span><h2>Naughty or nice?</h2>
-        <p>The same synthetic fleet, judged by the original code and by today’s code. Both lists are computed live from the real modules.</p></div>
-      <div className="lists">
-        <article className="list naughty">
-          <header><h3>Naughty</h3><span className="count">{lies("before")}</span><span className="sub">claimed “all clear” with no evidence</span></header>
-          {r.map(x => <div className={`item ${POSITIVE.has(x.before) && !POSITIVE.has(x.after) ? "liar" : ""}`} key={x.name}>
-            <span className="n">{x.name}</span><span className="ev">{x.evidence}</span><span className={`st ${x.before}`}>{x.before}</span></div>)}
-        </article>
-        <article className="list nice">
-          <header><h3>Nice</h3><span className="count">{lies("after")}</span><span className="sub">now tells the truth</span></header>
-          {r.map(x => <div className={`item ${POSITIVE.has(x.before) && !POSITIVE.has(x.after) ? "honest" : ""}`} key={x.name}>
-            <span className="n">{x.name}</span><span className="ev">{x.evidence}</span><span className={`st ${x.after}`}>{x.after}</span></div>)}
-        </article>
-      </div>
-    </section>
-
-    <section id="how">
-      <div className="sh"><span className="kicker">How it works</span><h2>Six steps, in plain English.</h2></div>
-      <div className="arch">
-        {[["Vercel Board", "Where a bug is reported, claimed and tracked."],
-          ["Factory Droid", "The AI worker: reproduces, fixes, writes the rule, hunts for look-alikes. Runs on Vercel AI Gateway."],
-          ["NeverTwice engine", "Turns the lesson into a rule a computer can check: “never claim success without proof.”"],
-          ["GitHub PR", "All changes arrive as one reviewable pull request."],
-          ["Human approval", "A person decides what merges. Agents don’t ship on their own."],
-          ["Vercel build gate", "Every deploy runs the rule. Break it, and Vercel refuses to ship."]].map(([t, d], i) => (
-          <div className="archStep" key={t}><span>{String(i + 1).padStart(2, "0")}</span><b>{t}</b><p>{d}</p></div>
-        ))}
-      </div>
     </section>
 
     <section id="workshop">
@@ -203,6 +166,37 @@ NeverTwice gate: 1 violation(s). Deployment blocked.`}</pre>
       </div>
       <p className="closing">Don’t just clear your backlog. Stop it from coming back.<br /><em>AI writes the code. NeverTwice remembers the consequences.</em></p>
       <p className="tagline">Fix today. Sleep tonight.</p>
+    </section>
+
+    <section id="how">
+      <div className="sh"><span className="kicker">How it works</span><h2>Six steps, in plain English.</h2></div>
+      <div className="arch">
+        {[["Vercel Board", "Where a bug is reported, claimed and tracked."],
+          ["Factory Droid", "The AI worker: reproduces, fixes, writes the rule, hunts for look-alikes. Runs on Vercel AI Gateway."],
+          ["NeverTwice engine", "Turns the lesson into a rule a computer can check: “never claim success without proof.”"],
+          ["GitHub PR", "All changes arrive as one reviewable pull request."],
+          ["Human approval", "A person decides what merges. Agents don’t ship on their own."],
+          ["Vercel build gate", "Every deploy runs the rule. Break it, and Vercel refuses to ship."]].map(([t, d], i) => (
+          <div className="archStep" key={t}><span>{String(i + 1).padStart(2, "0")}</span><b>{t}</b><p>{d}</p></div>
+        ))}
+      </div>
+    </section>
+
+    <section id="lists">
+      <div className="sh"><span className="kicker">The incident</span><h2>Naughty or nice?</h2>
+        <p>The same synthetic fleet, judged by the original code and by today’s code. Both lists are computed live from the real modules.</p></div>
+      <div className="lists">
+        <article className="list naughty">
+          <header><h3>Naughty</h3><span className="count">{lies("before")}</span><span className="sub">claimed “all clear” with no evidence</span></header>
+          {r.map(x => <div className={`item ${POSITIVE.has(x.before) && !POSITIVE.has(x.after) ? "liar" : ""}`} key={x.name}>
+            <span className="n">{x.name}</span><span className="ev">{x.evidence}</span><span className={`st ${x.before}`}>{x.before}</span></div>)}
+        </article>
+        <article className="list nice">
+          <header><h3>Nice</h3><span className="count">{lies("after")}</span><span className="sub">now tells the truth</span></header>
+          {r.map(x => <div className={`item ${POSITIVE.has(x.before) && !POSITIVE.has(x.after) ? "honest" : ""}`} key={x.name}>
+            <span className="n">{x.name}</span><span className="ev">{x.evidence}</span><span className={`st ${x.after}`}>{x.after}</span></div>)}
+        </article>
+      </div>
     </section>
   </>);
 }

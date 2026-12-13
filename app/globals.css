@@ -295,3 +295,5 @@ footer .tag{font-family:var(--serif);font-style:italic;color:var(--gold);font-si
 .rlp li{border-radius:14px;padding:12px 14px;background:rgba(10,22,48,.7);border:1px solid rgba(185,195,214,.18);font-size:14px;color:var(--mist);line-height:1.45}
 .rlp b{display:block;font-family:var(--serif);font-weight:400;font-size:20px;color:var(--gold);margin-bottom:2px}
 @media (max-width:700px){.rlp{grid-template-columns:1fr}}
+.story .truth.good{background:rgba(58,162,117,.14);border-color:rgba(127,224,173,.4)}.story .truth.good span{color:#7fe0ad}
+.idle .hint{font-size:14.5px;color:var(--faint);margin-top:10px}

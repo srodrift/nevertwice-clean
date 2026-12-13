@@ -131,7 +131,7 @@ export function TryIt({ engineSrc, engineHash, frozenHash }: { engineSrc: string
         {p.story && (
           <div className="story">
             <div className="screen"><span>What the app shows</span><b>{p.story.says}</b></div>
-            <div className="truth"><span>What actually happened</span><p>{p.story.reality}</p></div>
+            <div className={`truth ${p.story.fixId ? "" : "good"}`}><span>What actually happened</span><p>{p.story.reality}</p></div>
           </div>
         )}
         <p className="note">{p.note}</p>
@@ -147,7 +147,7 @@ export function TryIt({ engineSrc, engineHash, frozenHash }: { engineSrc: string
         <p className={`fp ${match ? "ok" : "bad"}`}>Engine fingerprint <code>{engineHash.slice(0, 12)}</code> {match ? "matches the freeze record" : "does NOT match the freeze record"} · runs in an isolated worker in your browser: no network, 1-second limit</p>
       </div>
       <div className={`tryRight ${res ? (blocked ? "blocked" : unclear ? "unclear" : "passed") : ""}`}>
-        {!res && !err && <div className="idle"><span className="kicker">Result</span><p>Pick an example or write your own, then run the rule.</p></div>}
+        {!res && !err && <div className="idle"><span className="kicker">Result</span><p>Press <b>Run the NeverTwice check</b> to test this example.</p><p className="hint">Want to test your own code? Open <b>Advanced developer view</b> under the button on the left.</p></div>}
         {err && <div className="idle"><span className="kicker">Couldn’t run</span><p className="errtxt">{err}</p></div>}
         {res && (<>
           <span className="kicker">Verdict</span>
