@@ -1,10 +1,23 @@
 import "./globals.css";
-export const metadata = { title: "NeverTwice · Silent Night Edition", description: "Fix today. Sleep tonight." };
+import { Snow } from "./scene";
+export const metadata = {
+  title: "NeverTwice · Silent Night Edition",
+  description: "Not a creature was stirring. Not even a bug. Fix today. Sleep tonight.",
+};
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en"><body><main className="wrap">
-    <nav><span className="brand">NeverTwice<small>Silent Night Edition</small></span>
-      <span className="links"><a href="/">Service monitor</a><a href="/immunity">Holiday Readiness Report</a></span></nav>
-    {children}
-    <footer>Fix today. Sleep tonight. · All data is synthetic. Results are produced by real test runs at build time.</footer>
-  </main></body></html>;
+  return <html lang="en"><body>
+    <div className="sky" aria-hidden><div className="moon" /></div>
+    <Snow />
+    <main className="wrap">
+      <nav>
+        <a href="/" className="brand">NeverTwice<small>Silent Night Edition</small></a>
+        <span className="links"><a href="/">The story</a><a href="/immunity">Readiness report</a></span>
+      </nav>
+      {children}
+      <footer>
+        <span className="tag">Fix today. Sleep tonight.</span>
+        <span>Factory Droids · Vercel · synthetic data · every result shown is produced by real test runs at build time</span>
+      </footer>
+    </main>
+  </body></html>;
 }
