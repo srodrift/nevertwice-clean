@@ -11,7 +11,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <main className="wrap">
       <nav>
         <a href="/" className="brand">NeverTwice<small>Silent Night Edition</small></a>
-        <span className="links"><a href="/">The story</a><a href="/immunity">Readiness report</a></span>
+        <span className="links"><a href="/mission">Mission Control</a><a href="/#try">Try it</a><a href="/">The story</a><a href="/immunity">Readiness report</a></span>
       </nav>
       {children}
       <footer>

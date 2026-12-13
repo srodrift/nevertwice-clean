@@ -8,6 +8,10 @@ import { fleet } from "@/lib/fleet";
 import { evidence, POSITIVE } from "@/lib/evidence";
 import { Tree, Walkthrough, type Ornament, type Step } from "./scene";
 import { RECORDED as R } from "@/lib/recorded";
+import { TryIt } from "./tryit";
+import fs from "node:fs";
+import path from "node:path";
+import crypto from "node:crypto";
 import { Robot } from "./workshop";
 export const dynamic = "force-static";
 
@@ -66,6 +70,8 @@ export default function Home() {
       body: "The original bug was reintroduced on a separate branch. Vercel’s build failed, and production kept serving the verified version.",
       proof: [`Preview ${R.commits.regression.sha} on ${R.commits.regression.branch}: ${R.commits.regression.status}`, `Production ${R.commits.holdout.sha}: ${R.commits.holdout.status}, unaffected`] },
   ];
+  const engineSrc = fs.readFileSync(path.join(process.cwd(), "immunity/engine.mjs"), "utf8");
+  const engineHash = crypto.createHash("sha256").update(engineSrc).digest("hex");
   const muts = ran ? ch.neverTwice.details.flatMap((d: any) => d.mutations).filter((m: any) => m.violation) : [];
 
   return (<>
@@ -76,7 +82,7 @@ export default function Home() {
         <p className="core">AI writes the code.<br /><em>NeverTwice remembers the consequences.</em></p>
         <p className="lede">Turn reported software failures into lasting, executable protection against related bugs.</p>
         <p className="tagline">Fix today. Sleep tonight.</p>
-        <div className="cta"><a className="btn primary" href="#experience">Experience NeverTwice</a><a className="btn" href="#ship">See what didn’t ship</a></div>
+        <div className="cta"><a className="btn primary" href="#try">Try it yourself</a><a className="btn" href="#experience">Experience NeverTwice</a></div>
         <p className="who"><b>Built today for</b> engineering teams shipping AI-generated code. <span>Vision: vibe coders, product managers, founders and autonomous agents.</span></p>
       </div>
       <Tree ornaments={ornaments} />
@@ -88,6 +94,12 @@ export default function Home() {
       <div><b>{hunterFound}</b><span>sibling bugs found by the Hunter Droid</span></div>
       <div><b className="pine">{ran ? (ch.neverTwice.detected ? "Caught" : "Missed") : "—"}</b><span>a failure no one had seen before</span></div>
     </div>
+
+    <section id="try">
+      <div className="sh"><span className="kicker">Live demo · try it yourself</span><h2>Would your code ship?</h2>
+        <p>This runs the exact frozen NT-001 engine against any status function you give it. Try the buggy order confirmation, then the fix, then write your own.</p></div>
+      <TryIt engineSrc={engineSrc} engineHash={engineHash} frozenHash={frozen?.hashes?.["immunity/engine.mjs"] ?? ""} />
+    </section>
 
     <section id="experience">
       <div className="sh"><span className="kicker">Experience NeverTwice</span><h2>Walk through the run, step by step.</h2>
