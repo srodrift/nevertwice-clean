@@ -22,7 +22,7 @@ export default function Mission() {
     <div className="mgrid">
       <section className="mpanel">
         <span className="tagLive">LIVE VERIFICATION</span>
-        <p className="msub">Runs the frozen NT-001 engine on your code, right now. This checks code; it does not create a deployment.</p>
+        <p className="msub">Runs saved safety rule NT-001 on your code, right now. This checks code; it does not create a deployment.</p>
         <TryIt engineSrc={engineSrc} engineHash={engineHash} frozenHash={frozen?.hashes?.["immunity/engine.mjs"] ?? ""} />
       </section>
       <section className="mpanel">

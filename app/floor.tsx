@@ -1,4 +1,5 @@
 "use client";
+import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { Robot } from "./workshop";
 
@@ -12,6 +13,7 @@ export function FactoryFloor({ stages }: { stages: Stage[] }) {
   const ref = useRef<HTMLDivElement>(null);
   const started = useRef(false);
 
+  const kb = (f: () => void) => (e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); f(); } };
   const play = () => { setInspect(null); setStep(0); setPlaying(true); };
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !started.current) { started.current = true; play(); } }, { threshold: 0.4 });
@@ -42,12 +44,12 @@ export function FactoryFloor({ stages }: { stages: Stage[] }) {
         <button className="btn" onClick={play}>{playing ? "Running…" : "▶ Replay the factory"}</button>
       </div>
       <div className="line">
-        <div className={`bay intake ${step >= 0 ? "lit" : ""}`} role="button" tabIndex={0} onClick={() => { setPlaying(false); setStep(stages.length - 1); setInspect(0); }}><span>Vercel Board</span><b>Incident in</b></div>
+        <div className={`bay intake ${step >= 0 ? "lit" : ""}`} role="button" tabIndex={0} onClick={() => { setPlaying(false); setStep(stages.length - 1); setInspect(0); }} onKeyDown={kb(() => { setPlaying(false); setStep(stages.length - 1); setInspect(0); })}><span>Vercel Board</span><b>Incident in</b></div>
         {robots.map(r => {
           const state = step === r.i ? "working" : step > r.i ? "done" : "idle";
           return (
             <div className={`bot ${r.kind} ${state} ${inspect === r.i ? "inspect" : ""}`} key={r.who} role="button" tabIndex={0}
-              onClick={() => { setPlaying(false); setStep(stages.length - 1); setInspect(r.i); }} title="Inspect evidence">
+              onClick={() => { setPlaying(false); setStep(stages.length - 1); setInspect(r.i); }} onKeyDown={kb(() => { setPlaying(false); setStep(stages.length - 1); setInspect(r.i); })} title="Inspect evidence">
               <div className="bubble">{state === "working" ? <span className="dots"><i /><i /><i /></span> : state === "done" ? "✓" : ""}</div>
               <Robot kind={r.kind!} />
               {state === "working" && <div className="fx" />}
@@ -55,7 +57,7 @@ export function FactoryFloor({ stages }: { stages: Stage[] }) {
             </div>
           );
         })}
-        <div className={`bay gate ${step >= stages.length - 1 ? "lit" : ""}`} role="button" tabIndex={0} onClick={() => { setPlaying(false); setStep(stages.length - 1); setInspect(stages.length - 1); }}><span>Vercel</span><b>Gate</b></div>
+        <div className={`bay gate ${step >= stages.length - 1 ? "lit" : ""}`} role="button" tabIndex={0} onClick={() => { setPlaying(false); setStep(stages.length - 1); setInspect(stages.length - 1); }} onKeyDown={kb(() => { setPlaying(false); setStep(stages.length - 1); setInspect(stages.length - 1); })}><span>Vercel</span><b>Gate</b></div>
         <div className="belt"><div className="ticket" style={{ left: `${pct}%` }}>NT-001</div></div>
       </div>
       {inspect !== null && (

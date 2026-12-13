@@ -291,3 +291,7 @@ footer .tag{font-family:var(--serif);font-style:italic;color:var(--gold);font-si
 .archStep span{font-family:var(--mono);font-size:12px;color:var(--gold)}.archStep b{display:block;font-family:var(--serif);font-weight:400;font-size:21px;margin:6px 0}
 .archStep p{margin:0;color:var(--mist);font-size:14px;line-height:1.5}
 @media (max-width:1000px){.arch{grid-template-columns:1fr 1fr}.archStep::after{display:none}.story{grid-template-columns:1fr}}
+.rlp{list-style:none;padding:0;margin:18px 0 22px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:640px}
+.rlp li{border-radius:14px;padding:12px 14px;background:rgba(10,22,48,.7);border:1px solid rgba(185,195,214,.18);font-size:14px;color:var(--mist);line-height:1.45}
+.rlp b{display:block;font-family:var(--serif);font-weight:400;font-size:20px;color:var(--gold);margin-bottom:2px}
+@media (max-width:700px){.rlp{grid-template-columns:1fr}}

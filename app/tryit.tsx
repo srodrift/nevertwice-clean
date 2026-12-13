@@ -104,7 +104,7 @@ export function TryIt({ engineSrc, engineHash, frozenHash }: { engineSrc: string
     const timer = setTimeout(() => { worker.terminate(); setErr("Stopped after 1 second (possible infinite loop)."); }, 1000);
     worker.onmessage = (ev) => { clearTimeout(timer); worker.terminate(); ev.data.error ? setErr(ev.data.error) : setRes(ev.data.result); };
     worker.onerror = (ev) => { clearTimeout(timer); worker.terminate(); setErr(ev.message || "Your code threw an error."); };
-    worker.postMessage({ engineBody, code, fnName, target });
+    worker.postMessage({ engineBody, code: code.replace(/^\s*export\s+(default\s+)?/gm, ""), fnName, target });
   };
   const crashes = res ? res.mutations.filter((m: any) => String(m.output).startsWith("threw:")).length : 0;
   const blocked = res && (res.violations > 0 || !res.happyPathOk);
@@ -153,9 +153,9 @@ export function TryIt({ engineSrc, engineHash, frozenHash }: { engineSrc: string
           <span className="kicker">Verdict</span>
           <div className="verdictWord small">{blocked ? "Blocked" : unclear ? "Unclear" : "Ships"}</div>
           <p className="why">{blocked
-            ? (res.violations > 0 ? `Caught. It says “${res.mutations.find((m: any) => m.violation)?.output}” even when the proof is missing (${res.violations} ways). Vercel’s build would refuse to ship this.` : "The valid input doesn’t produce a success value, so the contract or the code is wrong.")
+            ? (res.violations > 0 ? `Caught. It says “${res.mutations.find((m: any) => m.violation)?.output}” even when the proof is missing (${res.violations} ways). The same rule fails Vercel’s build, so this can’t deploy.` : "The valid input doesn’t produce a success value, so the contract or the code is wrong.")
             : unclear ? `No false success, but ${crashes} input${crashes === 1 ? "" : "s"} crashed. Crashing is not proof of safe behavior. Return an explicit non-success value instead.`
-            : "Safe. Without proof it never claims success, so it’s allowed to ship."}</p>
+            : "Passes safety rule NT-001. Without proof it never claims success, so Vercel’s build gate would let it through. Nothing is deployed from this page."}</p>
           {blocked && p.story?.fixId && (
             <button className="btn primary fixbtn" onClick={() => { const f = PRESETS.find(x => x.id === p.story!.fixId)!; pick(f); setTimeout(() => document.querySelector<HTMLButtonElement>(".run")?.click(), 50); }}>
               Use the corrected version →</button>)}
