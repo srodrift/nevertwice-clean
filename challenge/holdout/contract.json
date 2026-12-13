@@ -1,0 +1,19 @@
+{
+  "note": "Module contract only: which outputs claim success and which inputs are evidence. It does not say where or whether a bug exists.",
+  "export": "paymentStatus",
+  "positive": [
+    "paid"
+  ],
+  "valid": {
+    "charge": {
+      "confirmationId": "ch_123"
+    }
+  },
+  "evidence": [
+    "charge",
+    "charge.confirmationId"
+  ],
+  "module": "challenge/holdout/payment.mjs",
+  "control": "challenge/holdout/payment.correct.mjs",
+  "description": "A charge is reported as \"paid\" with no processor confirmation."
+}
