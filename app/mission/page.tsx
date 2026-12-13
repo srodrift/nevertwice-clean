@@ -4,7 +4,7 @@ import crypto from "node:crypto";
 import { evidence } from "@/lib/evidence";
 import { RECORDED as R } from "@/lib/recorded";
 import { TryIt } from "../tryit";
-import { Robot } from "../workshop";
+import { FactoryFloor } from "../floor";
 export const dynamic = "force-static";
 
 export default function Mission() {
@@ -47,14 +47,15 @@ NeverTwice gate: 1 violation(s). Deployment blocked.`}</pre>
     </div>
     <section className="mpanel mbottom">
       <span className="tagRec">RECORDED EXECUTION EVIDENCE · Factory Droid via Vercel AI Gateway</span>
-      <div className="mbelt">
-        {[["detective", "Detective", "Failing test: “healthy” where it should say “unknown”"],
-          ["surgeon", "Surgeon", "Smallest fix; test never weakened"],
-          ["guardian", "Guardian", "Rule NT-001: gate fails without the fix, passes with it"],
-          ["hunter", "Hunter", `${hunterFound} more bugs of the same kind found and fixed`]].map(([k, n, t]) => (
-          <div className={`mrole station ${k}`} key={k}><Robot kind={k as any} /><div><b>{n}</b><p>{t}</p><span className="done">✓ Done in PR #1</span></div></div>
-        ))}
-      </div>
+      <FactoryFloor stages={[
+        { who: "Intake", act: "Vercel Board task filed and claimed:", result: "“report-worker shows healthy while disconnected”" },
+        { who: "Detective", kind: "detective", act: "reproduced it:", result: "FAIL · actual “healthy”, expected “unknown”" },
+        { who: "Surgeon", kind: "surgeon", act: "smallest fix:", result: "tests pass · test not weakened" },
+        { who: "Guardian", kind: "guardian", act: "wrote rule NT-001:", result: "gate FAIL without fix · PASS with it" },
+        { who: "Hunter", kind: "hunter", act: "searched for the same mistake:", result: `found ${hunterFound} more → fixed` },
+        { who: "Human", act: "merged PR #1:", result: "co-authored by factory-droid[bot]" },
+        { who: "Vercel", act: "enforces NT-001 on every build:", result: `regression ${R.commits.regression.sha} rejected` },
+      ]} />
     </section>
   </>);
 }

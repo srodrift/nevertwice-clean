@@ -13,6 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { Robot } from "./workshop";
+import { FactoryFloor } from "./floor";
 export const dynamic = "force-static";
 
 type Row = { name: string; evidence: string; before: string; after: string; proven: boolean };
@@ -96,8 +97,8 @@ export default function Home() {
     </div>
 
     <section id="try">
-      <div className="sh"><span className="kicker">Live demo · try it yourself</span><h2>Would your code ship?</h2>
-        <p>This runs the exact frozen NT-001 engine against any status function you give it. Try the buggy order confirmation, then the fix, then write your own.</p></div>
+      <div className="sh"><span className="kicker">Live demo · try it yourself</span><h2>Would this app ship?</h2>
+        <p>A restaurant app says an order is confirmed. Run the real NeverTwice check and see what happens. Developers can open the code underneath.</p></div>
       <TryIt engineSrc={engineSrc} engineHash={engineHash} frozenHash={frozen?.hashes?.["immunity/engine.mjs"] ?? ""} />
     </section>
 
@@ -124,21 +125,32 @@ export default function Home() {
       </div>
     </section>
 
+    <section id="how">
+      <div className="sh"><span className="kicker">How it works</span><h2>Six steps, in plain English.</h2></div>
+      <div className="arch">
+        {[["Vercel Board", "Where a bug is reported, claimed and tracked."],
+          ["Factory Droid", "The AI worker: reproduces, fixes, writes the rule, hunts for look-alikes. Runs on Vercel AI Gateway."],
+          ["NeverTwice engine", "Turns the lesson into a rule a computer can check: “never claim success without proof.”"],
+          ["GitHub PR", "All changes arrive as one reviewable pull request."],
+          ["Human approval", "A person decides what merges. Agents don’t ship on their own."],
+          ["Vercel build gate", "Every deploy runs the rule. Break it, and Vercel refuses to ship."]].map(([t, d], i) => (
+          <div className="archStep" key={t}><span>{String(i + 1).padStart(2, "0")}</span><b>{t}</b><p>{d}</p></div>
+        ))}
+      </div>
+    </section>
+
     <section id="workshop">
       <div className="sh"><span className="kicker">Santa’s engineering workshop</span><h2>Four roles. One Droid. No shortcuts.</h2>
         <p>What each role did for incident NT-001, as recorded in pull request #1. One Factory Droid played all four parts in sequence.</p></div>
-      <div className="belt">
-        <div className="station bookend"><span className="kicker">Intake</span><b>Vercel Board</b><p>The incident is filed and claimed. Every handoff is posted to the thread.</p></div>
-        {[
-          ["detective", "Detective", "Reproduced it first: a failing test that said “healthy” where it should have said “unknown”."],
-          ["surgeon", "Surgeon", "Made the smallest fix that turns the test green, and never weakened the test."],
-          ["guardian", "Guardian", "Wrote rule NT-001 and proved it: revert the fix and the gate fails; restore it and it passes."],
-          ["hunter", "Hunter", `Searched the whole codebase for the same failure and found ${hunterFound} more.`],
-        ].map(([k, name, text]) => (
-          <div className={`station ${k}`} key={k}><Robot kind={k as any} /><b>{name}</b><p>{text}</p></div>
-        ))}
-        <div className="station bookend"><span className="kicker">Gate</span><b>Vercel</b><p>A human merges. From then on, every build enforces the rule — or refuses to ship.</p></div>
-      </div>
+      <FactoryFloor stages={[
+        { who: "Intake", act: `Vercel Board task filed and claimed (${R.boardTask.slice(0, 12)}…):`, result: "“report-worker shows healthy while disconnected”" },
+        { who: "Detective", kind: "detective", act: "wrote a test that reproduces it:", result: "FAIL · actual “healthy”, expected “unknown”" },
+        { who: "Surgeon", kind: "surgeon", act: "made the smallest fix in lib/health.mjs:", result: "tests pass · test not weakened" },
+        { who: "Guardian", kind: "guardian", act: "wrote rule NT-001 and proved it:", result: "fix reverted → gate FAIL · restored → PASS" },
+        { who: "Hunter", kind: "hunter", act: "scanned every status function for the same mistake:", result: `found ${hunterFound} more (cache “fresh”, backup “confirmed”) → fixed` },
+        { who: "Human", act: "reviewed and merged pull request #1:", result: "co-authored by factory-droid[bot]" },
+        { who: "Vercel", act: "runs NT-001 on every build:", result: `production Ready · reintroduced bug ${R.commits.regression.sha} rejected` },
+      ]} />
     </section>
 
     <section id="reveal" className="reveal">

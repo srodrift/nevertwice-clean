@@ -24,10 +24,10 @@ self.onmessage = (ev) => {
   } catch (e) { self.postMessage({ error: String(e && e.message || e) }); }
 };`;
 
-type Preset = { id: string; label: string; note: string; fn: string; code: string; contract: string };
+type Preset = { id: string; label: string; note: string; fn: string; code: string; contract: string; story?: { says: string; reality: string; fixId?: string } };
 
 const PRESETS: Preset[] = [
-  { id: "order-bug", label: "Order confirmation · as an AI might write it", note: "A restaurant app. Says “confirmed” unless the order was cancelled.",
+  { id: "order-bug", story: { says: "Order #4521 · Confirmed ✓", reality: "The restaurant never received it. There is no kitchen acknowledgment at all.", fixId: "order-fix" }, label: "Order confirmation · as an AI might write it", note: "A restaurant app. Says “confirmed” unless the order was cancelled.",
     fn: "orderStatus",
     code: `function orderStatus({ order }) {
   if (order?.cancelled) return "cancelled";
@@ -38,7 +38,7 @@ const PRESETS: Preset[] = [
   "valid": { "order": { "kitchenAckAt": 1700000000000 } },
   "evidence": ["order", "order.kitchenAckAt"]
 }` },
-  { id: "order-fix", label: "Order confirmation · fixed", note: "Only says “confirmed” when the kitchen acknowledged the order.",
+  { id: "order-fix", story: { says: "Order #4521 · Pending", reality: "It only says “confirmed” once the kitchen acknowledges the order." }, label: "Order confirmation · fixed", note: "Only says “confirmed” when the kitchen acknowledged the order.",
     fn: "orderStatus",
     code: `function orderStatus({ order }) {
   if (!order) return "unknown";
@@ -51,7 +51,7 @@ const PRESETS: Preset[] = [
   "valid": { "order": { "kitchenAckAt": 1700000000000 } },
   "evidence": ["order", "order.kitchenAckAt"]
 }` },
-  { id: "session-bug", label: "Login session · expired tokens", note: "Says “active” unless revoked, even when the session has expired.",
+  { id: "session-bug", story: { says: "Session · Active ✓", reality: "The login expired yesterday. The app still lets the user in." }, label: "Login session · expired tokens", note: "Says “active” unless revoked, even when the session has expired.",
     fn: "sessionState",
     code: `function sessionState({ session, now }) {
   if (session?.revoked) return "revoked";
@@ -63,7 +63,7 @@ const PRESETS: Preset[] = [
   "evidence": ["session", "session.expiresAt"],
   "stale": { "session.expiresAt": 1699990000000 }
 }` },
-  { id: "agent-bug", label: "AI agent · “task completed”", note: "An AI agent reports a task as completed unless it explicitly failed, even with no execution evidence.",
+  { id: "agent-bug", story: { says: "AI agent · Task completed ✓", reality: "There is no exit code and no finish time. Nothing proves the task ever ran." }, label: "AI agent · “task completed”", note: "An AI agent reports a task as completed unless it explicitly failed, even with no execution evidence.",
     fn: "taskStatus",
     code: `function taskStatus({ run }) {
   if (run?.failed) return "failed";
@@ -128,12 +128,22 @@ export function TryIt({ engineSrc, engineHash, frozenHash }: { engineSrc: string
       <div className="tryLeft">
         <div className="presets">{PRESETS.map(x =>
           <button key={x.id} className={x.id === p.id ? "on" : ""} onClick={() => pick(x)}>{x.label}</button>)}</div>
-        <p className="note">{p.note} Edit anything — the code, the function name or the contract.</p>
-        <label>Status function <input value={fnName} onChange={e => setFnName(e.target.value)} spellCheck={false} /></label>
-        <textarea value={code} onChange={e => setCode(e.target.value)} spellCheck={false} rows={8} />
-        <label>Contract <span>which outputs claim success · a valid input · which fields are evidence</span></label>
-        <textarea value={contract} onChange={e => setContract(e.target.value)} spellCheck={false} rows={7} />
-        <button className="btn primary run" onClick={run}>Run frozen rule NT-001</button>
+        {p.story && (
+          <div className="story">
+            <div className="screen"><span>What the app shows</span><b>{p.story.says}</b></div>
+            <div className="truth"><span>What actually happened</span><p>{p.story.reality}</p></div>
+          </div>
+        )}
+        <p className="note">{p.note}</p>
+        <button className="btn primary run" onClick={run}>Run the NeverTwice check</button>
+        <details className="adv">
+          <summary>Advanced developer view: code and contract</summary>
+          <label>Status function <input value={fnName} onChange={e => setFnName(e.target.value)} spellCheck={false} /></label>
+          <textarea value={code} onChange={e => setCode(e.target.value)} spellCheck={false} rows={7} />
+          <label>Contract <span>which outputs claim success · a valid input · which fields are evidence</span></label>
+          <textarea value={contract} onChange={e => setContract(e.target.value)} spellCheck={false} rows={6} />
+          <button className="btn run2" onClick={run}>Run frozen rule NT-001 on this code</button>
+        </details>
         <p className={`fp ${match ? "ok" : "bad"}`}>Engine fingerprint <code>{engineHash.slice(0, 12)}</code> {match ? "matches the freeze record" : "does NOT match the freeze record"} · runs in an isolated worker in your browser: no network, 1-second limit</p>
       </div>
       <div className={`tryRight ${res ? (blocked ? "blocked" : unclear ? "unclear" : "passed") : ""}`}>
@@ -143,13 +153,17 @@ export function TryIt({ engineSrc, engineHash, frozenHash }: { engineSrc: string
           <span className="kicker">Verdict</span>
           <div className="verdictWord small">{blocked ? "Blocked" : unclear ? "Unclear" : "Ships"}</div>
           <p className="why">{blocked
-            ? (res.violations > 0 ? `${res.violations} way${res.violations === 1 ? "" : "s"} to claim success with no evidence. Vercel’s build would refuse this deploy.` : "The valid input doesn’t produce a success value, so the contract or the code is wrong.")
+            ? (res.violations > 0 ? `Caught. It says “${res.mutations.find((m: any) => m.violation)?.output}” even when the proof is missing (${res.violations} ways). Vercel’s build would refuse to ship this.` : "The valid input doesn’t produce a success value, so the contract or the code is wrong.")
             : unclear ? `No false success, but ${crashes} input${crashes === 1 ? "" : "s"} crashed. Crashing is not proof of safe behavior. Return an explicit non-success value instead.`
-            : "Missing, null or stale evidence never produces success. Eligible to deploy."}</p>
+            : "Safe. Without proof it never claims success, so it’s allowed to ship."}</p>
+          {blocked && p.story?.fixId && (
+            <button className="btn primary fixbtn" onClick={() => { const f = PRESETS.find(x => x.id === p.story!.fixId)!; pick(f); setTimeout(() => document.querySelector<HTMLButtonElement>(".run")?.click(), 50); }}>
+              Use the corrected version →</button>)}
+          <details className="adv small" open={false}><summary>Show the {res.mutations.length} checks NeverTwice ran</summary>
           <ul>
             <li className={res.happyPathOk ? "ok" : "bad"}>valid input → “{String(res.happyPathOutput)}” {res.happyPathOk ? "(success, as expected)" : "(expected a success value)"}</li>
             {res.mutations.map((m: any) => <li key={m.mutation} className={m.violation ? "bad" : "ok"}>{m.mutation} → “{String(m.output)}” {m.violation ? "✗ claims success" : String(m.output).startsWith("threw:") ? "⚠ crashed (not verified safe)" : "✓"}</li>)}
-          </ul>
+          </ul></details>
           {blocked && (
             <div className="incident">
               <span className="kicker">Next: turn this into an incident</span>
