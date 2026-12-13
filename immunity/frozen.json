@@ -1,0 +1,15 @@
+{
+  "frozenAt": "2026-12-13T21:40:07.776Z",
+  "commit": "7e69c38c366d103a4782392ad3e8d58aaae5fdd1",
+  "rules": [
+    {
+      "id": "NT-001",
+      "version": 1
+    }
+  ],
+  "holdoutPresentAtFreeze": false,
+  "hashes": {
+    "immunity/engine.mjs": "8513af0a2b56ff7b1854abe0b505df4fea35a37e7501f5951b7df6c2e7357894",
+    "immunity/rules/NT-001.json": "eaffb35656a9b08a3d98d7fe92e470d083305d78a1f8bcdb0ae3fb4954bbc494"
+  }
+}
