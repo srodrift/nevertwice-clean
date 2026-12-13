@@ -1,0 +1,45 @@
+{
+  "id": "NT-001",
+  "version": 1,
+  "title": "Absence of evidence is not success",
+  "rule": "A status function may only return a success value (healthy, fresh, confirmed, ...) when the evidence that justifies it is present and fresh. If the evidence is missing, null, empty or stale, the result must be a non-success value (unknown, degraded, stale, failed, ...). Checking only for an explicit failure signal and defaulting to success is forbidden.",
+  "incident": "Board task msg_9652f09e-16b4-4df3-9a60-a921c97130cd_1: on the service monitor, report-worker showed \"healthy\" while its worker was disconnected (worker: null). lib/health.mjs computeStatus only checked worker?.error and otherwise returned \"healthy\".",
+  "failureClass": "absence of evidence treated as success",
+  "check": "absence-not-success",
+  "scope": [
+    {
+      "module": "lib/health.mjs",
+      "export": "computeStatus",
+      "origin": "original incident",
+      "positive": ["healthy"],
+      "valid": { "worker": { "lastHeartbeat": 1699999999000 }, "now": 1700000000000 },
+      "evidence": ["worker", "worker.lastHeartbeat"],
+      "stale": { "worker.lastHeartbeat": 1699999900000 }
+    },
+    {
+      "module": "lib/cache.mjs",
+      "export": "cacheState",
+      "origin": "Hunter finding",
+      "positive": ["fresh"],
+      "valid": { "entry": { "fetchedAt": 1699999999000 }, "now": 1700000000000 },
+      "evidence": ["entry", "entry.fetchedAt"],
+      "stale": { "entry.fetchedAt": 1699999900000 }
+    },
+    {
+      "module": "lib/backup.mjs",
+      "export": "backupStatus",
+      "origin": "Hunter finding",
+      "positive": ["confirmed"],
+      "valid": { "job": { "completedAt": 1699999999000 } },
+      "evidence": ["job", "job.completedAt"]
+    }
+  ],
+  "exceptions": [
+    {
+      "module": "lib/theme.mjs",
+      "export": "displayTheme",
+      "reason": "A missing display preference legitimately falls back to \"system\"; the fallback is a default, not a claim that something succeeded.",
+      "control": { "input": {}, "expected": "system" }
+    }
+  ]
+}
