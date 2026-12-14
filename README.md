@@ -2,6 +2,8 @@
 **Fix today. Sleep tonight.** Every verified incident becomes a versioned, executable rule enforced on every build.
 Hunter finds the same failure class elsewhere. The Immunity Challenge tests the frozen rule against a failure it has never seen.
 
+VIDEO LINK - https://www.loom.com/share/12741f89473c4daeb8ea865c4ffd02cc
+
 ## The vault (integrity of the Immunity Challenge)
 The held-out bug and the reference solutions are NOT in this repo, so agents can't see or copy them.
 They live in `../nevertwice-vault` (or set `NT_VAULT=/path`). Only the human operator has it.
